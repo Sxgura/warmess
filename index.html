@@ -904,6 +904,24 @@ html,body,.main,.side,.msgs,.comp,.main .mh,.mwrap{background:#000}
 .pg[data-p=settings] .pfoot{text-align:left;padding-left:20px}
 .bnav button{padding-left:10px!important;padding-right:10px!important}
 
+/* ===== v35: iconos minimalistas y menu mas discreto ===== */
+.qrr{display:flex;gap:8px}.qrr .in{font-size:22px;text-align:center}
+.pr .pi,.pr[class*="c-"] .pi,.pp .pr .pi{background:none!important;box-shadow:none!important;color:#b8bdc2!important;width:30px!important;height:30px!important;border-radius:0!important}
+.pr .pi svg,.pp .pr .pi svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.6!important;stroke-linecap:round;stroke-linejoin:round}
+.pr.red .pi,.pr.c-red .pi{color:#f0625a!important}
+.pr b{font-weight:500}.pr .pt b{color:#e6e9ec}.pr small{color:#8d9298}
+.lic{background:none!important;box-shadow:none!important;color:#b8bdc2!important;width:30px!important}
+.lic svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.6!important}.lic .fi,.lic svg.fi{fill:currentColor!important;stroke:none!important}
+.grp .li svg,.grp .li:nth-child(3n+2) svg,.grp .li:nth-child(3n+3) svg{color:#b8bdc2}.grp .li.red svg{color:#f0625a}
+.ppact button span{background:#1c1d20!important;box-shadow:none!important;border:1px solid #2c2e32}
+.ppact svg{stroke-width:1.7!important}
+.ppact button{color:#d8dbde}
+.mprof{padding:10px 18px}.mprof .av{width:46px;height:46px;font-size:17px}.mprof .mt2 b{font-size:16.5px}
+.mr{padding:12px 18px;gap:16px}.mi{width:26px;height:26px}.mi svg{width:22px;height:22px;stroke:#c2c6ca;stroke-width:1.7}
+.mt2 b{font-size:15.5px;color:#e4e6e8;font-weight:400}.mprof .mt2 b{color:#eceef0;font-weight:500}.mt2 small{font-size:12.5px;color:#8d9298}
+.mh2{font-size:13px;padding:12px 18px 4px;color:#8d9298}.msep{background:#2a2b2e;margin:6px 0}
+.mn{background:#232427;color:#d0d3d6;font-size:12px;min-width:22px;height:22px}
+
 </style>
 </head>
 <body>
@@ -1943,7 +1961,8 @@ function renderSel(){
   $("selSaveB").style.display = one && photoOk(one.img) ? "" : "none";
 }
 const qrOf = (cid) => store.get("wm_qr_" + cid, "") || "";
-const oneEmo = (t) => /^\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*$/u.test(String(t || ""));
+const EMRE = /\p{Extended_Pictographic}(?:️|[\u{1F3FB}-\u{1F3FF}]|‍\p{Extended_Pictographic}️?)*/u;
+const oneEmo = (t) => { const m = EMRE.exec(String(t || "")); return !!m && m[0] === String(t); };
 const isLike = (m) => m.texto === "👍" && !m.img && !m.resp;
 const selMsgs = () => visMsgs().filter((m) => sel.has(m.id));
 function selCopy(){
@@ -2635,8 +2654,8 @@ function apodoSheet(){
   $("shInfo").innerHTML = `<h2>Apodo<button class="ibtn" data-act="closeov" aria-label="Cerrar">${IC.x}</button></h2><div class="fld"><label for="apIn">Apodo <span style="font-weight:400">(solo lo ves tú)</span></label><div style="display:flex;gap:8px"><input class="in" id="apIn" maxlength="40" placeholder="${esc(p.nombre || "Apodo")}" value="${esc(ap)}"><button class="btn sm" data-act="saveAp" style="flex:none">Guardar</button></div></div>`; openOv("ovInfo");
 }
 function qrSheet(){
-  const v = qrOf(cur), E = ["❤️", "😂", "😮", "😢", "🔥", "🎉", "😍", "🙏", "💯", "😎", "🤣", "👏", "🥰", "😘", "😊", "😭"];
-  $("shInfo").innerHTML = `<h2>Reacción rápida<button class="ibtn" data-act="closeov" aria-label="Cerrar">${IC.x}</button></h2><p class="lead" style="margin:6px 0 12px">Elige lo que se envía al tocar el botón de la derecha cuando no hay texto.</p><div class="qrg"><button class="${v ? "" : "on"}" data-act="qrPick" data-e="">${THUMB}</button>${E.map((e) => `<button class="${v === e ? "on" : ""}" data-act="qrPick" data-e="${e}">${e}</button>`).join("")}</div>`; openOv("ovInfo");
+  const v = qrOf(cur);
+  $("shInfo").innerHTML = `<h2>Reacción rápida<button class="ibtn" data-act="closeov" aria-label="Cerrar">${IC.x}</button></h2><p class="lead" style="margin:6px 0 12px">Escribe el emoji que quieras con el teclado de emojis. Se enviará al tocar el botón de la derecha cuando no haya texto.</p><div class="qrr"><input class="in" id="qrIn" maxlength="12" placeholder="Pega o escribe un emoji" value="${esc(v)}" autocomplete="off"><button class="btn sm" data-act="qrSave" style="flex:none">Guardar</button></div><button class="btn ghost" data-act="qrPick" data-e="" style="margin-top:10px;width:100%">Usar «Me gusta» (por defecto)</button>`; openOv("ovInfo");
 }
 function peerMore(){
   const c = chats.get(cur); if(!c) return; const blk = c.bloqueadoPor === me();
@@ -3601,6 +3620,7 @@ const A = {
   cEmoji: () => { const e = $("emoP"); if(!e) return; if(!e.innerHTML) e.innerHTML = EMOS.map((x) => `<button type="button" data-act="emoPick" data-e="${x}">${x}</button>`).join(""); e.hidden = !e.hidden; },
   emoPick: (t) => { const ta = $("cTxt"); if(!ta) return; const s = ta.selectionStart || ta.value.length, e = ta.selectionEnd || s; ta.value = ta.value.slice(0, s) + t.dataset.e + ta.value.slice(e); ta.selectionStart = ta.selectionEnd = s + t.dataset.e.length; ta.dispatchEvent(new Event("input")); },
   peerPhoto: (t) => { const p = peers.get(t.dataset.u) || {}, f = fotoOf(p); $("qv").innerHTML = `<div class="pvbg" ${photoOk(f) ? `style="background-image:url('${esc(f)}')"` : `style="background:#111"`}></div><div class="pvc">${photoOk(f) ? `<img class="pvimg" src="${esc(f)}" alt="">` : `<div class="pvimg dfl">${av(p.nombre, "", "xl")}</div>`}</div>`; $("qv").hidden = false; },
+  qrSave: () => { const m = EMRE.exec($("qrIn").value || ""); if(!m) return toast("Escribe un emoji válido."); store.set("wm_qr_" + cur, m[0]); compSig = ""; renderComp(); closeOv("ovInfo"); toast("Reacción rápida: " + m[0]); },
   qrSheet, qrPick: (t) => { store.set("wm_qr_" + cur, t.dataset.e || ""); compSig = ""; renderComp(); closeOv("ovInfo"); toast(t.dataset.e ? "Reacción rápida: " + t.dataset.e : "Reacción rápida: Me gusta"); },
   openArch: () => { while(pgStack.length) pgPop(); setPtab("arch"); }, openReqs: () => { while(pgStack.length) pgPop(); setPtab("reqs"); },
   ppApodo: apodoSheet, ppTemp: tempSheet, peerMenu: peerMore, ctPick: (t) => { if(!cur) return; store.set("wm_ct_" + cur, t.dataset.v || ""); $("main").dataset.ct = chatTheme(cur); pgRefresh(); toast(t.dataset.v ? "Tema del chat aplicado" : "Usando el tema general"); },
